@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#050607" />
+    <title>Tilt Driver</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <canvas id="game" aria-label="Tilt Driver racing game"></canvas>
+
+      <section class="panel permission-panel" id="permissionPanel">
+        <div class="brand">Tilt Driver</div>
+        <h1>Cockpit racing controlled by your phone.</h1>
+        <p>Hold your phone like a steering wheel, tap start, then tilt left or right to keep the racing line.</p>
+        <div class="actions">
+          <button id="startButton">Start Race</button>
+        </div>
+      </section>
+
+      <section class="panel finish-panel hidden" id="finishPanel">
+        <div class="brand">Race Complete</div>
+        <h1 id="finishHeadline">3/3 Laps</h1>
+        <p id="finishStats"></p>
+        <div class="actions">
+          <button id="restartButton">Race Again</button>
+        </div>
+      </section>
+
+      <div class="tilt-warning" id="tiltWarning" hidden>
+        Tilt not detected — steer with the left/right screen edges or arrow keys instead.
+      </div>
+
+      <button id="calibrateButton" class="hud-button" hidden>Calibrate</button>
+
+      <div class="touch-zone left" id="touchLeft" aria-label="Steer left"></div>
+      <div class="touch-zone right" id="touchRight" aria-label="Steer right"></div>
+    </main>
+
+    <script src="./game.js"></script>
+  </body>
+</html>
