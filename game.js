@@ -40,8 +40,11 @@ const TRAFFIC_LANE_THRESHOLD = 0.24;
 const TRAFFIC_COLLISION_SPEED = 25;
 const TRAFFIC_COLLISION_SHAKE = 16;
 const TRAFFIC_PUSH_STRENGTH = 0.6;
+const TRAFFIC_CAR_WIDTH_RATIO = 0.27; // fraction of road width a car occupies
 const BONUS_LAP_TARGET_SECONDS = 121.21; // 2:01.21
 const TILT_TIMEOUT_MS = 1200;
+const CAMERA_DEPTH = 950; // higher = gentler falloff with distance, less "aerial" feel
+const CAMERA_HEIGHT = 0.6; // fraction of screen height the near-ground drops below the horizon
 
 const state = {
   running: false,
@@ -80,8 +83,8 @@ const scenery = Array.from({ length: 90 }, (_, index) => ({
 }));
 
 const traffic = Array.from({ length: 16 }, (_, index) => ({
-  z: 850 + index * 470,
-  lane: [-0.52, 0.48, -0.08, 0.72][index % 4],
+  z: 850 + index * 560,
+  lane: [-0.66, 0, 0.66][index % 3],
   hue: ["#d33838", "#f0f1f4", "#273b57", "#efc441"][index % 4],
   speed: 44 + (index % 3) * 6,
 }));
@@ -290,13 +293,13 @@ function update(dt) {
 }
 
 function project(z, lane, width, height, horizon) {
-  const depth = z / 700;
+  const depth = z / CAMERA_DEPTH;
   const perspective = 1 / (1 + depth);
   const scale = perspective * 2.2;
   const roadCenter =
     width * 0.5 +
     (curveAt(state.distance + z) - curveAt(state.distance + CURVE_LOOKAHEAD)) * width * 0.22 * perspective;
-  const y = horizon + height * 0.74 * perspective + hillAt(state.distance + z) * height * perspective;
+  const y = horizon + height * CAMERA_HEIGHT * perspective + hillAt(state.distance + z) * height * perspective;
   const roadWidth = width * 1.55 * perspective;
   return {
     x: roadCenter + (lane - state.lateral * 0.38) * roadWidth * 0.5,
@@ -439,11 +442,14 @@ function drawScenery(width, height, horizon) {
 }
 
 function drawTraffic(width, height, horizon) {
-  for (const car of traffic) {
-    const z = ((car.z - state.distance) % TRACK_LENGTH + TRACK_LENGTH) % TRACK_LENGTH;
-    if (z < 120 || z > 2400) continue;
+  const visible = traffic
+    .map((car) => ({ car, z: ((car.z - state.distance) % TRACK_LENGTH + TRACK_LENGTH) % TRACK_LENGTH }))
+    .filter(({ z }) => z >= 120 && z <= 2400)
+    .sort((a, b) => b.z - a.z);
+
+  for (const { car, z } of visible) {
     const p = project(z, car.lane, width, height, horizon);
-    const carWidth = p.roadWidth * 0.12;
+    const carWidth = p.roadWidth * TRAFFIC_CAR_WIDTH_RATIO;
     const carHeight = carWidth * 0.46;
     ctx.fillStyle = "rgba(0,0,0,.24)";
     ctx.beginPath();
