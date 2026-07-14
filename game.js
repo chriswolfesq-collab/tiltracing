@@ -45,6 +45,7 @@ const BONUS_LAP_TARGET_SECONDS = 121.21; // 2:01.21
 const TILT_TIMEOUT_MS = 1200;
 const CAMERA_DEPTH = 950; // higher = gentler falloff with distance, less "aerial" feel
 const CAMERA_HEIGHT = 0.6; // fraction of screen height the near-ground drops below the horizon
+const DASH_TOP = 0.72; // fraction of screen height where the dashboard/hood begins
 
 const state = {
   running: false,
@@ -483,7 +484,7 @@ let cockpitLayerWidth = 0;
 let cockpitLayerHeight = 0;
 
 function drawCockpitStatic(context, width, height) {
-  const dashTop = height * 0.59;
+  const dashTop = height * DASH_TOP;
 
   context.fillStyle = "#040505";
   context.beginPath();
@@ -551,8 +552,8 @@ function drawCockpit(width, height) {
 
 function drawWheel(width, height) {
   const cx = width * 0.5;
-  const cy = height * 0.82;
-  const radius = Math.min(width, height) * 0.23;
+  const cy = height * 0.9;
+  const radius = Math.min(width, height) * 0.19;
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(state.steer * 0.55);
@@ -583,8 +584,8 @@ function drawWheel(width, height) {
   ctx.fillRect(radius * 0.4, -radius * 0.04, radius * 0.56, radius * 0.13);
   ctx.restore();
 
-  drawHand(width * 0.35, height * 0.86, -0.42);
-  drawHand(width * 0.65, height * 0.86, 0.42);
+  drawHand(width * 0.35, height * 0.94, -0.42);
+  drawHand(width * 0.65, height * 0.94, 0.42);
 }
 
 function drawHand(x, y, rotation) {
@@ -625,7 +626,7 @@ function drawMirror(width, height, context = ctx) {
 function drawVents(width, height, context = ctx) {
   for (const x of [0.27, 0.77, 0.84]) {
     const cx = width * x;
-    const cy = height * 0.69;
+    const cy = height * 0.8;
     const r = Math.min(width, height) * 0.042;
     context.fillStyle = "#c7c1b8";
     context.beginPath();
@@ -683,7 +684,7 @@ function formatTime(value) {
 function drawObjectives(width, height) {
   ctx.font = `${Math.max(14, width * 0.014)}px Arial Narrow, Arial`;
   const x = width * 0.03;
-  const y = height * 0.66;
+  const y = height * 0.78;
   const requiredMet = state.raceFinished;
   const bonusMet = state.bestLapTime !== null && state.bestLapTime <= BONUS_LAP_TARGET_SECONDS;
   const items = [
